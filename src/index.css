@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: false;
+  include: button, badge;
+}
+
+@font-face {
+  font-family: "Material Symbols Outlined";
+  src: url("./assets/fonts/material-symbols-outlined.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: block;
+}
+
+.material-symbol {
+  font-family: "Material Symbols Outlined";
+  font-feature-settings: "liga";
+  font-style: normal;
+  letter-spacing: normal;
+  line-height: 1;
+  white-space: nowrap;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.rfq-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+}
+
+@font-face {
+  font-family: "Archivo";
+  src: url("@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Commissioner";
+  src: url("@fontsource-variable/commissioner/files/commissioner-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Spline Sans Mono";
+  src: url("@fontsource-variable/spline-sans-mono/files/spline-sans-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Commissioner", sans-serif;
+  --font-heading: "Archivo", sans-serif;
+  --font-label: "Spline Sans Mono", monospace;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+@keyframes gallery-next {
+  from {
+    opacity: 0.35;
+    translate: 1rem 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes gallery-prev {
+  from {
+    opacity: 0.35;
+    translate: -1rem 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-enter-next {
+    animation: gallery-next 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .gallery-enter-prev {
+    animation: gallery-prev 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
