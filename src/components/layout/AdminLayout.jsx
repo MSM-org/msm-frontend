@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router'
-import { signOut } from '../../auth/session'
+import { Link, NavLink, Outlet } from 'react-router'
+import useSignOut from '../../auth/useSignOut'
 import Icon from '../Icon'
 import MaterialSymbol from '../MaterialSymbol'
 
@@ -35,9 +35,8 @@ function PanelNavigation({ links, closeMenu, logout }) {
 
 export default function AdminLayout({ staff = false }) {
   const [open, setOpen] = useState(false)
-  const [leaving, setLeaving] = useState(false)
+  const { logout, leaving, error } = useSignOut()
   const toggle = useRef(null)
-  const navigate = useNavigate()
   const links = staff ? staffLinks : adminLinks
   const panel = staff ? 'Staff' : 'Admin'
   useEffect(() => {
@@ -46,16 +45,6 @@ export default function AdminLayout({ staff = false }) {
     return () => { document.title = previous }
   }, [panel])
 
-  async function logout() {
-    setLeaving(true)
-    let notice
-    try {
-      await signOut()
-    } catch {
-      notice = 'Signed out on this device. Server logout could not be confirmed.'
-    }
-    navigate('/login', { replace: true, state: { notice } })
-  }
   const menuProps = { links, closeMenu: () => setOpen(false), logout }
   const logo = <img src={import.meta.env.BASE_URL + 'favicon.svg'} alt="" width="36" height="36" className="size-9 shrink-0 rounded bg-white" />
 
@@ -88,7 +77,10 @@ export default function AdminLayout({ staff = false }) {
         </div>
         {open && <div id="workspace-menu" className="border-t border-[#193151]"><PanelNavigation {...menuProps} /></div>}
       </header>
-      <main className="flex min-w-0 flex-1 flex-col"><Outlet /></main>
+      <main className="flex min-w-0 flex-1 flex-col">
+        {error && <p role="alert">{error}</p>}
+        <Outlet />
+      </main>
     </div>
   )
 }

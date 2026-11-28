@@ -1,5 +1,7 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import WorkspaceGate from './auth/WorkspaceGate'
+import { adminLoginPath, othersLogin } from './auth/authApi'
+import AdminLoginPage from './pages/admin/AdminLoginPage'
 import AdminLayout from './components/layout/AdminLayout'
 import AdminHomePage from './pages/admin/AdminHomePage'
 import WorkspaceLogin from './pages/WorkspaceLogin'
@@ -29,8 +31,11 @@ function WorkspaceHeading({ children }) {
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<WorkspaceLogin />} />
-      <Route path="/admin" element={<WorkspaceGate role="admin" />}>
+      <Route element={<WorkspaceGate guestOnly />}>
+        <Route path={adminLoginPath} element={<AdminLoginPage />} />
+        <Route path={othersLogin} element={<WorkspaceLogin />} />
+      </Route>
+      <Route path="/admin" element={<WorkspaceGate requiredRole="admin" />}>
         <Route element={<AdminLayout />}>
           <Route index element={<AdminHomePage />} />
           <Route path="projects" element={<WorkspaceHeading>Projects</WorkspaceHeading>} />
@@ -38,7 +43,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>
       </Route>
-      <Route path="/staff" element={<WorkspaceGate role="staff" />}>
+      <Route path="/staff" element={<WorkspaceGate requiredRole="staff" />}>
         <Route element={<AdminLayout staff />}>
           <Route index element={<WorkspaceHeading>Staff Home</WorkspaceHeading>} />
           <Route path="*" element={<Navigate to="/staff" replace />} />
