@@ -5,7 +5,7 @@ import { useSession } from './useSession'
 
 export default function useSignIn({ operationPortal = false } = {}) {
   const { acceptLogin } = useSession()
-  const { state } = useLocation()
+  const location = useLocation()
 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -32,17 +32,18 @@ export default function useSignIn({ operationPortal = false } = {}) {
           user_name: data.get('username'),
           password: data.get('password'),
         },
-        controller.signal,
-        !operationPortal,
+        AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+        operationPortal,
       )
 
       if (controller.signal.aborted) return
 
-      acceptLogin(user)
+      acceptLogin(user, location.key)
     } catch (err) {
       if (!controller.signal.aborted) {
-        const unavailable = err instanceof TypeError || err instanceof SyntaxError
-        setError(unavailable ? 'The sign-in service is unavailable.' : err.message)
+        if (err.status === 401) setError('Check your username and password.')
+        else if (err.status === 429) setError('Too many sign-in attempts. Please try again shortly.')
+        else setError('Sign-in is temporarily unavailable. Please try again.')
       }
     } finally {
       pending.current = null
@@ -50,5 +51,5 @@ export default function useSignIn({ operationPortal = false } = {}) {
     }
   }
 
-  return { busy, message: error || state?.notice, submit }
+  return { busy, message: error, submit }
 }

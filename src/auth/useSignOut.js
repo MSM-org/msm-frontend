@@ -1,25 +1,28 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { signOut } from './authApi'
 import { useSession } from './useSession'
 
 export default function useSignOut() {
-  const { finishLogout } = useSession()
+  const { finishLogout, retrySession, logoutUnconfirmed } = useSession()
   const [leaving, setLeaving] = useState(false)
-  const [error, setError] = useState('')
+  const pending = useRef(null)
+  useEffect(() => () => pending.current?.abort(), [])
 
   async function logout() {
-    if (leaving) return
+    if (pending.current) return
+    const controller = new AbortController()
+    pending.current = controller
     setLeaving(true)
-    setError('')
     try {
-      await signOut()
-      finishLogout()
+      await signOut(controller.signal)
+      if (!controller.signal.aborted) finishLogout()
     } catch {
-      setError('Could not confirm logout. Please try again.')
+      if (!controller.signal.aborted) retrySession({ confirmLogout: true })
     } finally {
-      setLeaving(false)
+      pending.current = null
+      if (!controller.signal.aborted) setLeaving(false)
     }
   }
 
-  return { logout, leaving, error }
+  return { logout, leaving, error: logoutUnconfirmed && 'Could not confirm logout. Please try again.' }
 }

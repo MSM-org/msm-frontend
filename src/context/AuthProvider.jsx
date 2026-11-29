@@ -1,64 +1,54 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AuthContext } from '../auth/useSession'
 import { verifyAccount } from '../auth/authApi'
 
 export default function AuthProvider({ children }) {
-  const [session, setSession] = useState({
-    status: 'checking',
-    user: null,
-  })
-
-  const [attempt, setAttempt] = useState(0)
+  const [session, setSession] = useState({ status: 'checking', user: null })
   const pendingCheck = useRef(null)
 
-  useEffect(() => {
+  const checkAccount = useCallback((confirmLogout = false) => {
+    pendingCheck.current?.abort()
     const controller = new AbortController()
     pendingCheck.current = controller
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(8000)])
 
-    async function restoreSession() {
-      try {
-        const user = await verifyAccount(controller.signal)
+    return verifyAccount(signal).then(user => {
+      if (controller.signal.aborted) return
+      setSession(user === null
+        ? { status: 'guest', user: null }
+        : { status: 'authenticated', user, logoutUnconfirmed: confirmLogout })
+    }, error => {
+      if (controller.signal.aborted) return
+      setSession({
+        status: error.status === 403 ? 'forbidden' : 'error',
+        user: null,
+        logoutUnconfirmed: confirmLogout,
+      })
+    })
+  }, [])
 
-        if (controller.signal.aborted) return
+  useEffect(() => {
+    checkAccount()
+    return () => pendingCheck.current?.abort()
+  }, [checkAccount])
 
-        setSession({
-          status: user ? 'authenticated' : 'guest',
-          user,
-        })
-      } catch (error) {
-        if (controller.signal.aborted) return
-
-        setSession({
-          status: error.status === 403 ? 'forbidden' : 'error',
-          user: null,
-        })
-      }
-    }
-
-    restoreSession()
-    return () => controller.abort()
-  }, [attempt])
-
-  function acceptLogin(user) {
+  function acceptLogin(user, loginLocationKey) {
     pendingCheck.current?.abort()
-    setSession({ status: 'authenticated', user })
+    setSession({ status: 'authenticated', user, loginLocationKey })
   }
 
-  function finishLogout() {
+  const finishLogout = useCallback(() => {
     pendingCheck.current?.abort()
     setSession({ status: 'guest', user: null })
-  }
+  }, [])
 
-  function retrySession() {
-    pendingCheck.current?.abort()
+  function retrySession({ confirmLogout = false } = {}) {
     setSession({ status: 'checking', user: null })
-    setAttempt(previous => previous + 1)
+    return checkAccount(confirmLogout)
   }
 
   return (
-    <AuthContext.Provider
-      value={{ ...session, acceptLogin, finishLogout, retrySession }}
-    >
+    <AuthContext.Provider value={{ ...session, acceptLogin, finishLogout, retrySession }}>
       {children}
     </AuthContext.Provider>
   )

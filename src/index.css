@@ -2,7 +2,7 @@
 
 @plugin "daisyui" {
   themes: false;
-  include: button, badge;
+  include: button, badge, loading;
 }
 
 @font-face {
