@@ -41,7 +41,7 @@ export default function Navbar() {
         </nav>
         <div className="flex shrink-0 items-center gap-3 justify-self-end">
           <Link
-            to="/admin"
+            to="/staff"
             onClick={closeMenu}
             className="hidden items-center justify-center gap-2 rounded-md border border-[#D5E3FF] px-4 py-2 font-heading text-sm/5 font-semibold tracking-[0.25px] whitespace-nowrap text-white transition-colors hover:bg-[#193151] sm:inline-flex"
           >

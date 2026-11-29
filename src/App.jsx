@@ -1,8 +1,8 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import WorkspaceGate from './auth/WorkspaceGate'
 import { adminLoginPath, othersLogin } from './auth/authApi'
-import AdminLoginPage from './pages/admin/AdminLoginPage'
-import AdminLayout from './components/layout/AdminLayout'
+import WorkspaceLayout from './components/layout/WorkspaceLayout'
+import { adminLinks, staffLinks } from './config/workspaceNavigation'
 import AdminHomePage from './pages/admin/AdminHomePage'
 import WorkspaceLogin from './pages/WorkspaceLogin'
 import Footer from './components/layout/Footer'
@@ -11,6 +11,19 @@ import HomePage from './pages/public/HomePage'
 import AboutPage from './pages/public/AboutPage'
 import HseQualityPage from './pages/public/HseQualityPage'
 import ContactRfqPage from './pages/public/ContactRfqPage'
+import StaffList, { DirectoryGate } from './pages/staff/staffList'
+import StaffProfile from './pages/staff/staffProfile'
+import StaffManagement from './pages/staff/staffMangement'
+
+function directoryRoutes(path) {
+  return (
+    <Route path={path} element={<DirectoryGate />}>
+      <Route index element={<StaffList />} />
+      <Route path="new" element={<StaffManagement />} />
+      <Route path=":staffId" element={<StaffProfile />} />
+    </Route>
+  )
+}
 
 function PublicLayout() {
   const { pathname } = useLocation()
@@ -32,20 +45,22 @@ export default function App() {
   return (
     <Routes>
       <Route element={<WorkspaceGate guestOnly />}>
-        <Route path={adminLoginPath} element={<AdminLoginPage />} />
-        <Route path={othersLogin} element={<WorkspaceLogin />} />
+        <Route path={adminLoginPath} element={<WorkspaceLogin key="admin" />} />
+        <Route path={othersLogin} element={<WorkspaceLogin key="staff" operationPortal />} />
       </Route>
       <Route path="/admin" element={<WorkspaceGate requiredRole="admin" />}>
-        <Route element={<AdminLayout />}>
+        <Route element={<WorkspaceLayout panel="Admin" links={adminLinks} />}>
           <Route index element={<AdminHomePage />} />
           <Route path="projects" element={<WorkspaceHeading>Projects</WorkspaceHeading>} />
-          <Route path="staff" element={<WorkspaceHeading>Staff</WorkspaceHeading>} />
+          <Route path="profile" element={<StaffProfile />} />
+          {directoryRoutes('staff')}
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>
       </Route>
       <Route path="/staff" element={<WorkspaceGate requiredRole="staff" />}>
-        <Route element={<AdminLayout staff />}>
-          <Route index element={<WorkspaceHeading>Staff Home</WorkspaceHeading>} />
+        <Route element={<WorkspaceLayout panel="Staff" links={staffLinks} />}>
+          <Route index element={<StaffProfile />} />
+          {directoryRoutes('directory')}
           <Route path="*" element={<Navigate to="/staff" replace />} />
         </Route>
       </Route>
