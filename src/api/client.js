@@ -34,6 +34,7 @@ export async function request(path, { method = 'GET', body, csrf, signal, creden
   if (!response.ok) {
     const error = new Error('The request failed. Please try again.')
     error.status = response.status
+    if (response.status === 429) error.retryAfter = Number(response.headers.get('Retry-After'))
     if (response.status === 422) {
       const details = await response.json().catch(() => null)
       if (details?.errors && typeof details.errors === 'object') {

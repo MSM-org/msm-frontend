@@ -27,7 +27,7 @@ export default function useSignIn({ operationPortal = false } = {}) {
     setError('')
 
     try {
-      const user = await signIn(
+      await signIn(
         {
           user_name: data.get('username'),
           password: data.get('password'),
@@ -38,7 +38,7 @@ export default function useSignIn({ operationPortal = false } = {}) {
 
       if (controller.signal.aborted) return
 
-      acceptLogin(user, location.key)
+      acceptLogin(location.key)
     } catch (err) {
       if (!controller.signal.aborted) {
         if (err.status === 401) setError('Check your username and password.')
