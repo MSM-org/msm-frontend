@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
 import { Link } from 'react-router'
 import Icon from '../../../components/Icon'
+import { usePageSeo } from '../../../utils/seo'
 import { PortfolioCards, ProjectCollection, ProjectRowsSkeleton } from '../../projects/ProjectUI'
 
 const PER_PAGE = 10
@@ -14,11 +14,11 @@ function formatRange(result) {
 }
 
 export default function Projects() {
-  useEffect(() => {
-    const previousTitle = document.title
-    document.title = 'Our Projects — MSM Technical Services L.L.C'
-    return () => { document.title = previousTitle }
-  }, [])
+  usePageSeo({
+    title: 'Our Projects in Dubai & UAE | HVAC & MEP Portfolio — MSM Technical Services',
+    description: 'Explore MSM Technical Services L.L.C completed and ongoing HVAC, ventilation, plumbing, electrical and building-services projects across Dubai and the UAE.',
+    path: '/projects',
+  })
 
   return (
     <main className="project-public">

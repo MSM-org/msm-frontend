@@ -7,6 +7,7 @@ import { services, strengths } from './homeContent'
 import { ProjectImage } from '../projects/ProjectUI'
 import { StaffResource } from '../staff/StaffUI'
 import { projectLocation, projectProblem } from '../../config/projectsConfig'
+import { usePageSeo } from '../../utils/seo'
 
 const container = 'mx-auto max-w-7xl px-6'
 const heading = 'font-heading text-2xl font-bold text-[#0B2545] md:text-4xl'
@@ -122,7 +123,7 @@ function Gallery({ id, items, renderCard }) {
 function serviceCard(service) {
   return (
     <>
-      <img src={service.photo} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover" />
+      <img src={service.photo} alt="" width={service.width} height={service.height} loading="lazy" className="aspect-[16/10] w-full object-cover" />
       <div className="flex grow flex-col items-start gap-2.5 p-6">
         <h3 className={cardTitle}>{service.title}</h3>
         <p className="grow text-sm leading-relaxed text-[#44474E]">{service.description}</p>
@@ -179,6 +180,13 @@ function ProjectGallerySkeleton() {
 }
 
 export default function HomePage() {
+  usePageSeo({
+    title: 'MSM Technical Services L.L.C | HVAC, MEP & Technical Services in Dubai, UAE',
+    description: 'MSM Technical Services L.L.C provides professional HVAC, ventilation, plumbing, electrical, false ceiling, partition and tiling services across Dubai and the UAE.',
+    path: '/',
+    image: skyline,
+  })
+
   return (
     <main className="bg-white text-[#1B1B1E]">
       <section aria-labelledby="home-heading" className="relative isolate overflow-hidden bg-[#0B2545]">

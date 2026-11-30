@@ -7,26 +7,34 @@ export const services = [
   {
     title: 'HVAC & Ventilation',
     description: 'Installation, maintenance, chilled-water systems, DX systems, ventilation, equipment installation, testing and commissioning.',
-    to: '/services#hvac',
+    to: '/services/hvac-ventilation',
     photo: ventilation,
+    width: 768,
+    height: 512,
   },
   {
     title: 'Plumbing & Sanitary',
     description: 'Professional plumbing and sanitary installation works for residential, commercial and industrial applications.',
-    to: '/services#plumbing',
+    to: '/services/plumbing-sanitary',
     photo: plumbing,
+    width: 768,
+    height: 512,
   },
   {
     title: 'Electrical Works',
     description: 'Electrical fitting and fixture repair, maintenance and related technical works.',
-    to: '/services#electrical',
+    to: '/services/electrical-works',
     photo: electrical,
+    width: 768,
+    height: 511,
   },
   {
     title: 'Technical & Finishing Works',
     description: 'False ceiling, light partitions, floor and wall tiling and associated technical services in accordance with project requirements.',
-    to: '/services#ceiling',
+    to: '/services/technical-finishing',
     photo: finishing,
+    width: 768,
+    height: 512,
   },
 ]
 
