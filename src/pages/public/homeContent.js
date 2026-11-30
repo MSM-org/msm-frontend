@@ -30,15 +30,6 @@ export const services = [
   },
 ]
 
-export const projects = [
-  { capacity: '600 TR', title: 'Residential Building - Al Barsha, Dubai', system: 'Air-cooled Carrier chiller system - 600 TR' },
-  { capacity: '585 TR', title: 'Residential Building - Al Quoz, Dubai', system: 'Air-cooled York chiller system - 585 TR' },
-  { capacity: '387 TR', title: 'G+9 Building - Al Qusais, Dubai', system: 'Mitsubishi DX system with ventilation - 387 TR' },
-  { capacity: '460 TR', title: 'Residential Building - Wadi Al Safa, Dubai', system: 'Carrier district-cooling system with ventilation - 460 TR' },
-  { capacity: '380 TR', title: 'G+4+R Residential Building - Dubai South', system: 'Carrier district-cooling system with ventilation - 380 TR' },
-  { capacity: '82 TR', title: 'G+1 Villa - Al Khawaneej, Dubai', system: 'Carrier DX system - 82 TR' },
-]
-
 export const strengths = [
   { icon: 'engineering', text: 'Experienced technical teams.' },
   { icon: 'checklist', text: 'Project-focused execution.' },

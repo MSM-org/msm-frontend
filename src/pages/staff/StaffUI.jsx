@@ -6,10 +6,10 @@ import './staff.css'
 
 const ValidationContext = createContext({})
 
-export function StaffField({ label, hint, name, children, ...props }) {
+export function StaffField({ label, hint, name, children, multiline = false, ...props }) {
   const id = useId()
   const messages = useContext(ValidationContext)[name]
-  const Control = children ? 'select' : 'input'
+  const Control = multiline ? 'textarea' : children ? 'select' : 'input'
   const describedBy = [hint && id + '-hint', messages && id + '-error'].filter(Boolean).join(' ')
   return <div className="staff-field">
     <label htmlFor={id}>{label}</label>
@@ -34,39 +34,42 @@ export function StaffPage({ title, action, children }) {
   )
 }
 
-export function StaffResource({ path, children }) {
+export function StaffResource({ path, load, loadingFallback, children, describeError = staffProblem, anonymous = false }) {
   const [revision, setRevision] = useState(0)
   const refresh = () => setRevision(value => value + 1)
-  return <Resource key={path + ':' + revision} path={path} refresh={refresh}>{children}</Resource>
+  return <Resource key={path + ':' + revision} path={path} load={load} loadingFallback={loadingFallback} refresh={refresh} describeError={describeError} anonymous={anonymous}>{children}</Resource>
 }
 
-function Resource({ path, refresh, children }) {
+function Resource({ path, load, loadingFallback, refresh, describeError, anonymous, children }) {
   const { finishLogout } = useSession()
-  const [data, setData] = useState(null)
+  const [data, setData] = useState(undefined)
   const [error, setError] = useState(null)
   useEffect(() => {
     const controller = new AbortController()
-    request(path, { signal: controller.signal }).then(result => {
-      if (!controller.signal.aborted) setData(result.data)
+    const pending = load
+      ? load(controller.signal)
+      : request(path, { signal: controller.signal, credentials: anonymous ? 'omit' : 'include' }).then(result => result.data)
+    pending.then(result => {
+      if (!controller.signal.aborted) setData(result)
     }).catch(problem => {
       if (controller.signal.aborted) return
-      if (problem.status === 401) finishLogout()
+      if (problem.status === 401 && !anonymous) finishLogout()
       else setError(problem)
     })
     return () => controller.abort()
-  }, [path, finishLogout])
+  }, [path, load, finishLogout, anonymous])
 
   if (error) return (
     <div className="staff-card" role="alert">
-      <p>{staffProblem(error)}</p>
+      <p>{describeError(error)}</p>
       <button type="button" onClick={refresh}>Try again</button>
     </div>
   )
-  if (!data) return <p role="status" className="staff-card">Loading…</p>
-  return children(data, refresh)
+  if (data === undefined) return loadingFallback ?? <p role="status" className="staff-card">Loading…</p>
+  return children(data, refresh, setData)
 }
 
-export function ActionForm({ label, onSave, onComplete, onCancel, children, destructive = false }) {
+export function ActionForm({ label, onSave, onComplete, onCancel, children, destructive = false, describeError = staffProblem, showFieldSummary = false }) {
   const { finishLogout } = useSession()
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -103,7 +106,9 @@ export function ActionForm({ label, onSave, onComplete, onCancel, children, dest
       <fieldset disabled={busy}>
         <ValidationContext.Provider value={error?.errors || {}}>{children}</ValidationContext.Provider>
         {error && <div role="alert" className="staff-error">
-          <p>{staffProblem(error)}</p>
+          <p>{describeError(error)}</p>
+          {showFieldSummary && error.errors && <ul>{Object.entries(error.errors).map(([key, messages]) =>
+            <li key={key}>{key} — {messages.join(' ')}</li>)}</ul>}
         </div>}
         <div className="staff-actions staff-form-actions">
           <button type="submit" className={destructive ? 'staff-danger' : 'staff-primary'}>{busy ? 'Saving…' : label}</button>

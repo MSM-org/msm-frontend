@@ -58,8 +58,8 @@ export default function Footer() {
       <div className="border-t border-[#193151]">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 px-6 py-5">
           <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 font-heading">
-            {navigation.map(({ label, to }) => (
-              <NavLink key={to} to={to} end className={footerLink}>{label}</NavLink>
+            {navigation.map(({ label, to, end = true }) => (
+              <NavLink key={to} to={to} end={end} className={footerLink}>{label}</NavLink>
             ))}
             <Link
               to="/admin"

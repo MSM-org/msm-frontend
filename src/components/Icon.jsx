@@ -20,6 +20,9 @@ const paths = {
   calendar: 'M3 5h18v16H3z M7 2v6 M17 2v6 M3 10h18 M8 15l2.5 2.5L16 12',
   quote: 'M5 2h9l5 5v15H5z M14 2v6h5 M14 12h-3a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3h-3 M12 10v2 M12 18v2',
   mail: 'M2 4.5h20v15H2z m0 1 10 7.5 10-7.5',
+  pin: 'M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  layers: 'm12 3 9 4.5-9 4.5-9-4.5L12 3z M3 12l9 4.5 9-4.5 M3 16.5l9 4.5 9-4.5',
+  briefcase: 'M4 7h16a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1z M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2 M3 12h18',
 }
 
 export default function Icon({ name, className }) {
