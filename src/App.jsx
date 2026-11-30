@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import WorkspaceGate from './auth/WorkspaceGate'
 import { adminLoginPath, othersLogin } from './auth/authApi'
@@ -11,6 +12,11 @@ import HomePage from './pages/public/HomePage'
 import AboutPage from './pages/public/AboutPage'
 import HseQualityPage from './pages/public/HseQualityPage'
 import ContactRfqPage from './pages/public/ContactRfqPage'
+import ServicesPage from './pages/public/services/ServicesPage'
+import HvacVentilationPage from './pages/public/services/HvacVentilationPage'
+import PlumbingSanitaryPage from './pages/public/services/PlumbingSanitaryPage'
+import ElectricalWorksPage from './pages/public/services/ElectricalWorksPage'
+import TechnicalFinishingPage from './pages/public/services/TechnicalFinishingPage'
 import StaffList, { DirectoryGate } from './pages/staff/staffList'
 import StaffProfile from './pages/staff/staffProfile'
 import StaffManagement from './pages/staff/staffMangement'
@@ -40,7 +46,11 @@ function directoryRoutes(path) {
 }
 
 function PublicLayout() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
+
+  useEffect(() => {
+    if (!hash) window.scrollTo(0, 0)
+  }, [pathname, hash])
 
   return (
     <div className="flex min-h-svh flex-col justify-between">
@@ -78,6 +88,11 @@ export default function App() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/services/hvac-ventilation" element={<HvacVentilationPage />} />
+        <Route path="/services/plumbing-sanitary" element={<PlumbingSanitaryPage />} />
+        <Route path="/services/electrical-works" element={<ElectricalWorksPage />} />
+        <Route path="/services/technical-finishing" element={<TechnicalFinishingPage />} />
         <Route path="/projects" element={<PublicProjects />} />
         <Route path="/projects/:projectId" element={<PublicProjectDetails />} />
         <Route path="/hse-quality" element={<HseQualityPage />} />
