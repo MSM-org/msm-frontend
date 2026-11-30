@@ -1,9 +1,4 @@
-import { getCSRF, request } from './client'
-
-export async function writeStaff(path, method, body, signal) {
-  const csrf = await getCSRF(signal)
-  return request(path, { method, body, csrf, signal })
-}
+export { writeWithCSRF as writeStaff } from './client'
 
 export function changedFields(fields, original) {
   if (!original) return fields

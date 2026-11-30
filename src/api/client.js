@@ -1,17 +1,25 @@
 const api = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 
-export function documentUrl(viewUrl) {
+function resolveApiUrl(viewUrl, sameOrigin) {
   if (!viewUrl) return null
   const origin = new URL(api, window.location.href).origin
   try {
     const url = new URL(viewUrl, origin)
-    return url.origin === origin && ['http:', 'https:'].includes(url.protocol) ? url.href : null
+    return (!sameOrigin || url.origin === origin) && ['http:', 'https:'].includes(url.protocol) ? url.href : null
   } catch {
     return null
   }
 }
 
-export async function request(path, { method = 'GET', body, csrf, signal } = {}) {
+export function documentUrl(path) {
+  return resolveApiUrl(path, true)
+}
+
+export function projectImageUrl(url) {
+  return resolveApiUrl(url, false)
+}
+
+export async function request(path, { method = 'GET', body, csrf, signal, credentials = 'include', fieldMessages = false } = {}) {
   const headers = { Accept: 'application/json' }
   const multipart = body instanceof FormData
   if (csrf) headers['X-CSRF-TOKEN'] = csrf
@@ -19,7 +27,7 @@ export async function request(path, { method = 'GET', body, csrf, signal } = {})
 
   const response = await fetch(`${api}${path}`, {
     method, headers, signal,
-    credentials: 'include',
+    credentials,
     cache: 'no-store',
     body: multipart ? body : JSON.stringify(body),
   })
@@ -29,9 +37,10 @@ export async function request(path, { method = 'GET', body, csrf, signal } = {})
     if (response.status === 422) {
       const details = await response.json().catch(() => null)
       if (details?.errors && typeof details.errors === 'object') {
-        error.errors = Object.fromEntries(Object.keys(details.errors).map(field =>
-          [field, ['Check this field and try again.']]
-        ))
+        error.errors = Object.fromEntries(Object.entries(details.errors).map(([field, messages]) => [
+          field, fieldMessages && Array.isArray(messages) && messages.every(message => typeof message === 'string')
+            ? messages : ['Check this field and try again.'],
+        ]))
       }
     }
     throw error
@@ -50,4 +59,9 @@ export async function request(path, { method = 'GET', body, csrf, signal } = {})
 export async function getCSRF(signal) {
   const { csrf_token } = await request('/auth/csrf', { signal })
   return csrf_token
+}
+
+export async function writeWithCSRF(path, method, body, signal, options) {
+  const csrf = await getCSRF(signal)
+  return request(path, { ...options, method, body, csrf, signal })
 }

@@ -14,6 +14,20 @@ import ContactRfqPage from './pages/public/ContactRfqPage'
 import StaffList, { DirectoryGate } from './pages/staff/staffList'
 import StaffProfile from './pages/staff/staffProfile'
 import StaffManagement from './pages/staff/staffMangement'
+import ProjectsList from './pages/projects/projectsList'
+import WorkspaceProjectDetails from './pages/projects/projectsDetailes'
+import ProjectEditor from './pages/projects/createProject'
+import PublicProjects from './pages/public/projects/Projects'
+import PublicProjectDetails from './pages/public/projects/projectDetails'
+
+function projectRoutes() {
+  return <Route path="projects">
+    <Route index element={<ProjectsList />} />
+    <Route path="new" element={<ProjectEditor />} />
+    <Route path=":projectId" element={<WorkspaceProjectDetails />} />
+    <Route path=":projectId/edit" element={<ProjectEditor />} />
+  </Route>
+}
 
 function directoryRoutes(path) {
   return (
@@ -37,10 +51,6 @@ function PublicLayout() {
   )
 }
 
-function WorkspaceHeading({ children }) {
-  return <header className="border-b border-[#C4C6CF] bg-white px-6 py-5"><h1 className="mx-auto max-w-6xl font-heading text-2xl font-bold text-[#0B2545] md:text-3xl">{children}</h1></header>
-}
-
 export default function App() {
   return (
     <Routes>
@@ -51,7 +61,7 @@ export default function App() {
       <Route path="/admin" element={<WorkspaceGate requiredRole="admin" />}>
         <Route element={<WorkspaceLayout panel="Admin" links={adminLinks} />}>
           <Route index element={<AdminHomePage />} />
-          <Route path="projects" element={<WorkspaceHeading>Projects</WorkspaceHeading>} />
+          {projectRoutes()}
           <Route path="profile" element={<StaffProfile />} />
           {directoryRoutes('staff')}
           <Route path="*" element={<Navigate to="/admin" replace />} />
@@ -60,6 +70,7 @@ export default function App() {
       <Route path="/staff" element={<WorkspaceGate requiredRole="staff" />}>
         <Route element={<WorkspaceLayout panel="Staff" links={staffLinks} />}>
           <Route index element={<StaffProfile />} />
+          {projectRoutes()}
           {directoryRoutes('directory')}
           <Route path="*" element={<Navigate to="/staff" replace />} />
         </Route>
@@ -67,6 +78,8 @@ export default function App() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/projects" element={<PublicProjects />} />
+        <Route path="/projects/:projectId" element={<PublicProjectDetails />} />
         <Route path="/hse-quality" element={<HseQualityPage />} />
         <Route path="/contact" element={<ContactRfqPage />} />
         <Route path="*" element={<></>} />

@@ -2,7 +2,7 @@ export const navigation = [
   { label: 'Home', to: '/' },
   { label: 'About', to: '/about' },
   { label: 'Services', to: '/services' },
-  { label: 'Projects', to: '/projects' },
+  { label: 'Projects', to: '/projects', end: false },
   { label: 'HSE & Quality', to: '/hse-quality' },
   { label: 'Contact', to: '/contact' },
 ]

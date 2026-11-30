@@ -1,67 +1,110 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import skyline from '../../assets/home/dubai-skyline.webp'
 import plantRoom from '../../assets/home/mechanical-plant.webp'
 import HomeIcon from '../../components/Icon'
-import { projects, services, strengths } from './homeContent'
+import { services, strengths } from './homeContent'
+import { ProjectImage } from '../projects/ProjectUI'
+import { StaffResource } from '../staff/StaffUI'
+import { projectLocation, projectProblem } from '../../config/projectsConfig'
 
 const container = 'mx-auto max-w-7xl px-6'
 const heading = 'font-heading text-2xl font-bold text-[#0B2545] md:text-4xl'
 const cardTitle = 'font-heading text-lg font-semibold leading-snug text-[#0B2545]'
-const card = 'flex h-full min-w-0 flex-col overflow-hidden rounded-md border border-[#C4C6CF] bg-white'
+const card = 'flex h-full min-w-0 flex-col overflow-clip rounded-md border border-[#C4C6CF] bg-white'
 const action = 'inline-flex items-center justify-center gap-2 rounded px-6 py-3.5 font-heading font-semibold transition-colors'
-const arrow = 'btn btn-circle btn-outline h-11 w-11 rounded-full border border-[#C4C6CF] bg-white p-0 text-[#0B2545] hover:border-[#005CBC] hover:text-[#005CBC] focus-visible:outline-[#005CBC]'
+const arrow = 'btn btn-circle btn-outline h-11 w-11 touch-manipulation rounded-full border border-[#C4C6CF] bg-white p-0 text-[#0B2545] hover:border-[#005CBC] hover:text-[#005CBC] focus-visible:outline-[#005CBC] disabled:border-[#C4C6CF] disabled:bg-white disabled:text-[#0B2545]/35'
+
+function itemKey(item) {
+  return item.id ?? item.title
+}
+
+function itemLabel(item) {
+  return item.title ?? item.name
+}
 
 function Gallery({ id, items, renderCard }) {
   const [{ start, direction }, setSlide] = useState({ start: 0, direction: 0 })
+  const swipeStart = useRef(null)
+  const activeStart = items.length ? start % items.length : 0
+  const visibleCount = Math.min(3, items.length)
+  const canNavigate = items.length > 1
   const enterAnimation = direction > 0 ? 'gallery-enter-next' : direction < 0 ? 'gallery-enter-prev' : ''
 
   function move(step) {
+    if (!canNavigate) return
     setSlide(current => ({
-      start: (current.start + step + items.length) % items.length,
+      start: ((current.start % items.length) + step + items.length) % items.length,
       direction: step > 0 ? 1 : -1,
     }))
   }
 
   function goTo(index) {
     setSlide(current => {
-      if (index === current.start) return current
+      const normalized = current.start % items.length
+      if (index === normalized) return current
       return {
         start: index,
-        direction: index > current.start ? 1 : -1,
+        direction: index > normalized ? 1 : -1,
       }
     })
+  }
+
+  function handleTouchStart(event) {
+    const touch = event.touches[0]
+    swipeStart.current = { x: touch.clientX, y: touch.clientY }
+  }
+
+  function handleTouchEnd(event) {
+    if (!swipeStart.current || !canNavigate) return
+    const touch = event.changedTouches[0]
+    const dx = touch.clientX - swipeStart.current.x
+    const dy = touch.clientY - swipeStart.current.y
+    swipeStart.current = null
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      move(dx < 0 ? 1 : -1)
+    }
   }
 
   return (
     <div className="mx-auto mt-8 max-w-7xl">
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-2 sm:gap-3 sm:px-6 lg:gap-4">
-        <button type="button" className={arrow} aria-label={`Previous ${id}`} aria-controls={id} onClick={() => move(-1)}>
+        <button type="button" className={arrow} disabled={!canNavigate} aria-label={`Previous ${id}`} aria-controls={id} onClick={() => move(-1)}>
           <HomeIcon name="previous" className="size-5" />
         </button>
-        <div id={id} aria-live="polite" aria-atomic="true" className="grid grid-cols-1 gap-6 overflow-x-clip md:grid-cols-2 lg:grid-cols-3 [&>:nth-child(2)]:max-md:hidden [&>:nth-child(3)]:max-lg:hidden">
-          {[0, 1, 2].map(offset => {
-            const item = items[(start + offset) % items.length]
-            return <article key={`${start}-${item.title}`} className={`${card} ${enterAnimation}`}>{renderCard(item)}</article>
+        <div
+          id={id}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="grid touch-pan-y grid-cols-1 gap-6 overflow-x-clip md:grid-cols-2 lg:grid-cols-3 [&>:nth-child(2)]:max-md:hidden [&>:nth-child(3)]:max-lg:hidden"
+        >
+          {Array.from({ length: visibleCount }, (_, offset) => {
+            const item = items[(activeStart + offset) % items.length]
+            return <article key={`${activeStart}-${itemKey(item)}`} className={`${card} ${enterAnimation}`}>{renderCard(item)}</article>
           })}
         </div>
-        <button type="button" className={arrow} aria-label={`Next ${id}`} aria-controls={id} onClick={() => move(1)}>
+        <button type="button" className={arrow} disabled={!canNavigate} aria-label={`Next ${id}`} aria-controls={id} onClick={() => move(1)}>
           <HomeIcon name="next" className="size-5" />
         </button>
       </div>
 
+      <p className="sr-only" role="status" aria-live="polite">
+        {direction !== 0 && items[activeStart] ? `Showing ${itemLabel(items[activeStart])} (${activeStart + 1} of ${items.length})` : ''}
+      </p>
+
       <div role="group" aria-label={`Choose ${id} item`} className="mt-6 flex flex-wrap items-center justify-center gap-1 px-6">
         {items.map((item, index) => {
-          const isActive = index === start
+          const isActive = index === activeStart
+          const label = itemLabel(item)
           return (
             <button
-              key={item.title}
+              key={itemKey(item)}
               type="button"
-              aria-label={`Show ${item.title}`}
+              aria-label={`Show ${label}`}
               aria-current={isActive ? 'true' : undefined}
               aria-controls={id}
               onClick={() => goTo(index)}
-              className="group inline-flex cursor-pointer items-center justify-center rounded-full p-1.5 focus-visible:outline-[#005CBC]"
+              className="group relative inline-flex cursor-pointer touch-manipulation items-center justify-center rounded-full p-1.5 after:absolute after:-inset-0.5 focus-visible:outline-[#005CBC]"
             >
               <span
                 className={`h-2.5 rounded-full transition-all duration-300 ease-out group-active:scale-95 motion-reduce:transition-none ${isActive
@@ -92,18 +135,46 @@ function serviceCard(service) {
 }
 
 function projectCard(project) {
+  const description = project.summary
+    || project.description
+    || project.scope_of_work
+    || [project.project_type, projectLocation(project)].filter(Boolean).join(' — ')
+
   return (
     <>
-      <div className="flex aspect-[16/10] flex-col items-center justify-center gap-2 border-b border-[#C4C6CF] bg-[#EFF2F7] px-4 text-center text-sm text-[#44474E]">
-        <HomeIcon name="camera" className="size-7" />
-        Reserved for MSM-Approved Project Photo
-      </div>
-      <div className="flex flex-col gap-2.5 p-6">
-        <span className="self-start rounded-sm bg-[#ECF0FF] px-2.5 py-1 text-xs font-medium text-[#002F66]">{project.capacity}</span>
-        <h3 className={cardTitle}>{project.title}</h3>
-        <p className="text-sm text-[#005CBC]">{project.system}</p>
+      <ProjectImage image={project.profile_image} className="aspect-[16/10]! w-full object-cover" />
+      <div className="flex grow flex-col items-start gap-2.5 p-6">
+        <h3 className={cardTitle}>{project.name}</h3>
+        <p className="line-clamp-3 grow text-sm leading-relaxed text-[#44474E]">{description}</p>
+        <Link to={'/projects/' + project.id} aria-label={`View Project: ${project.name}`} className="mt-2 border-b border-current pb-0.5 font-heading text-sm font-semibold text-[#005CBC] hover:text-[#0B2545]">
+          View Project
+        </Link>
       </div>
     </>
+  )
+}
+
+function ProjectGallerySkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading selected projects" className="mx-auto mt-8 max-w-7xl">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-2 sm:gap-3 sm:px-6 lg:gap-4">
+        <span className="size-11 rounded-full border border-[#C4C6CF] bg-white opacity-40" />
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 [&>:nth-child(2)]:max-md:hidden [&>:nth-child(3)]:max-lg:hidden">
+          {[0, 1, 2].map(idx => (
+            <div key={idx} className={`${card} pointer-events-none`}>
+              <div className="aspect-[16/10] w-full bg-[#E8EDF4] motion-safe:animate-pulse" />
+              <div className="flex flex-col gap-2.5 p-6">
+                <span className="h-6 w-3/4 rounded bg-[#E8EDF4] motion-safe:animate-pulse" />
+                <span className="h-4 w-full rounded bg-[#E8EDF4] motion-safe:animate-pulse" />
+                <span className="h-4 w-5/6 rounded bg-[#E8EDF4] motion-safe:animate-pulse" />
+                <span className="mt-2 h-4 w-24 rounded bg-[#E8EDF4] motion-safe:animate-pulse" />
+              </div>
+            </div>
+          ))}
+        </div>
+        <span className="size-11 rounded-full border border-[#C4C6CF] bg-white opacity-40" />
+      </div>
+    </div>
   )
 }
 
@@ -150,11 +221,19 @@ export default function HomePage() {
       <section aria-labelledby="selected-projects" className="border-b border-[#C4C6CF] bg-[#F5F7FA] py-12 md:py-20">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 px-6 text-center">
           <h2 id="selected-projects" className={heading}>Selected Project Experience</h2>
-          <p className="text-base text-[#44474E]">
+          <p className="text-pretty text-base text-[#44474E]">
             MSM's company profile lists experience across residential buildings, villas, warehouses and mosques in Dubai, using air-cooled chiller, DX and district-cooling systems with various capacities.
           </p>
         </div>
-        <Gallery id="projects" items={projects} renderCard={projectCard} />
+        <div className="mx-auto max-w-7xl [&>.staff-card]:mx-6 [&>.staff-card]:mt-8">
+          <StaffResource path="/projects?page=1" anonymous describeError={projectProblem} loadingFallback={<ProjectGallerySkeleton />}>
+            {result => result.data.length ? (
+              <Gallery id="projects" items={result.data} renderCard={projectCard} />
+            ) : (
+              <p className="mt-8 px-6 text-center text-[#44474E]">No projects have been published yet.</p>
+            )}
+          </StaffResource>
+        </div>
       </section>
 
       <section aria-labelledby="why-msm" className="bg-white py-12 md:py-20">
