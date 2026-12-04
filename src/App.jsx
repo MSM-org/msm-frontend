@@ -3,7 +3,9 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import WorkspaceGate from './auth/WorkspaceGate'
 import { adminLoginPath, othersLogin } from './auth/authApi'
 import WorkspaceLayout from './components/layout/WorkspaceLayout'
-import { adminLinks, staffLinks } from './config/workspaceNavigation'
+import { adminLinks, staffLinks, canEditServices, canReviewRfqs } from './config/workspaceNavigation'
+import { QuotationDetail, QuotationGate, QuotationInbox } from './pages/rfq/QuotationInbox'
+import QuotationServices from './pages/rfq/QuotationServices'
 import AdminHomePage from './pages/admin/AdminHomePage'
 import WorkspaceLogin from './pages/WorkspaceLogin'
 import Footer from './components/layout/Footer'
@@ -55,6 +57,18 @@ function directoryRoutes(path) {
   )
 }
 
+function quotationRoutes() {
+  return <>
+    <Route path="rfqs" element={<QuotationGate allowed={canReviewRfqs} />}>
+      <Route index element={<QuotationInbox />} />
+      <Route path=":id" element={<QuotationDetail />} />
+    </Route>
+    <Route element={<QuotationGate allowed={canEditServices} />}>
+      <Route path="settings/rfq-services" element={<QuotationServices />} />
+    </Route>
+  </>
+}
+
 function PublicLayout() {
   const { pathname, hash } = useLocation()
 
@@ -84,6 +98,7 @@ export default function App() {
           {projectRoutes()}
           {siteReportRoutes()}
           <Route path="daily-report-assignments" element={<DailyReportAssignments />} />
+          {quotationRoutes()}
           <Route path="profile" element={<StaffProfile />} />
           {directoryRoutes('staff')}
           <Route path="*" element={<Navigate to="/admin" replace />} />
@@ -95,6 +110,7 @@ export default function App() {
           {projectRoutes()}
           {siteReportRoutes()}
           <Route path="daily-report-assignments" element={<DailyReportAssignments />} />
+          {quotationRoutes()}
           {directoryRoutes('directory')}
           <Route path="*" element={<Navigate to="/staff" replace />} />
         </Route>

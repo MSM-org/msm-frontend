@@ -6,7 +6,7 @@ export default function AuthProvider({ children }) {
   const [session, setSession] = useState({ status: 'checking', user: null })
   const pendingCheck = useRef(null)
 
-  const checkAccount = useCallback((confirmLogout = false) => {
+  const checkAccount = useCallback((confirmLogout = false, loginLocationKey) => {
     pendingCheck.current?.abort()
     const controller = new AbortController()
     pendingCheck.current = controller
@@ -16,7 +16,7 @@ export default function AuthProvider({ children }) {
       if (controller.signal.aborted) return
       setSession(user === null
         ? { status: 'guest', user: null }
-        : { status: 'authenticated', user, logoutUnconfirmed: confirmLogout })
+        : { status: 'authenticated', user, logoutUnconfirmed: confirmLogout, loginLocationKey })
     }, error => {
       if (controller.signal.aborted) return
       setSession({
@@ -32,9 +32,9 @@ export default function AuthProvider({ children }) {
     return () => pendingCheck.current?.abort()
   }, [checkAccount])
 
-  function acceptLogin(user, loginLocationKey) {
-    pendingCheck.current?.abort()
-    setSession({ status: 'authenticated', user, loginLocationKey })
+  function acceptLogin(loginLocationKey) {
+    setSession({ status: 'checking', user: null })
+    return checkAccount(false, loginLocationKey)
   }
 
   const finishLogout = useCallback(() => {

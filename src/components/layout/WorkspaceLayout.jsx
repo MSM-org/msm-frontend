@@ -7,7 +7,7 @@ import WorkspaceSidebar from './WorkspaceSidebar'
 export default function WorkspaceLayout({ panel, links }) {
   const { user } = useSession()
   const { logout, leaving, error } = useSignOut()
-  const visibleLinks = links.filter(link => !link.visibleTo || link.visibleTo(user.role))
+  const visibleLinks = links.filter(link => !link.visibleTo || link.visibleTo(user))
 
   useEffect(() => {
     const previous = document.title
