@@ -1,17 +1,19 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { useSession } from '../../auth/useSession'
 import { canManageProject, canPublishProject } from '../../config/projectsConfig'
 import { StaffPage } from '../staff/StaffUI'
 import { ProjectContent, ProjectImage, ProjectRecord, Publication } from './ProjectUI'
+import AssignedStaff from './AssignedStaff'
 import PublicationEditor from './PublicationEditor'
 import FinishProjectDialog from './FinishProjectDialog'
 
-function ProjectDetails({ project, onPublished, onFinished, saved }) {
+function ProjectDetails({ project, onPublished, onProjectChange, saved }) {
   const [publishing, setPublishing] = useState(false)
   const [finishing, setFinishing] = useState(false)
   const { user } = useSession()
-  return <StaffPage title={project.name} action={<Link to="..">← All projects</Link>}>
+  const { state } = useLocation()
+  return <StaffPage title={project.name} action={<Link to={{ pathname: '..', search: state?.listSearch }}>← All projects</Link>}>
     <div className="staff-card flex flex-wrap items-center justify-between gap-4">
       <div className="flex flex-wrap items-center gap-2"><span>Website</span><Publication project={project} /></div>
       <div className="flex flex-wrap items-center gap-3">
@@ -25,7 +27,7 @@ function ProjectDetails({ project, onPublished, onFinished, saved }) {
       </div>
     </div>
     {finishing && <FinishProjectDialog project={project} onCancel={() => setFinishing(false)} onFinished={updated => {
-      onFinished(updated)
+      onProjectChange(updated)
       setFinishing(false)
     }} />}
     {publishing && <PublicationEditor project={project} cancel={() => setPublishing(false)} complete={onPublished} />}
@@ -35,6 +37,7 @@ function ProjectDetails({ project, onPublished, onFinished, saved }) {
         <div className="min-w-0 flex-1 wrap-anywhere"><Link to={'/projects/' + project.id}>{saved.title}</Link><p>{saved.summary}</p></div>
       </div>
     </section>}
+    <AssignedStaff project={project} />
     <ProjectContent project={project} workspace />
   </StaffPage>
 }
@@ -42,7 +45,7 @@ function ProjectDetails({ project, onPublished, onFinished, saved }) {
 function WorkspaceRecord({ id }) {
   const [saved, setSaved] = useState(null)
   return <ProjectRecord workspace id={id}>{(project, refresh, setProject) =>
-    <ProjectDetails project={project} saved={saved} onFinished={setProject} onPublished={publication => {
+    <ProjectDetails project={project} saved={saved} onProjectChange={setProject} onPublished={publication => {
       setSaved(publication)
       refresh()
     }} />}</ProjectRecord>

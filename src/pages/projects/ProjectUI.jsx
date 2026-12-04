@@ -107,13 +107,14 @@ export function ProjectRecord({ id, workspace = false, children }) {
   return <StaffResource path={base + '/' + id} describeError={projectProblem} anonymous={!workspace}>{children}</StaffResource>
 }
 
-export function ProjectCollection({ workspace = false, perPage, loadingFallback, children }) {
+export function ProjectCollection({ workspace = false, perPage, filterQuery = '', loadingFallback, children }) {
   const [params] = useSearchParams()
   const requested = Number(params.get('page'))
   const page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1
   const base = workspace ? workspaceProjects : '/projects'
   const anonymous = !workspace
-  const resourceKey = `${base}?page=${page}${perPage ? `&per_page=${perPage}` : ''}`
+  const pageLink = number => '?page=' + number + (filterQuery ? '&' + filterQuery : '')
+  const resourceKey = base + pageLink(page) + (perPage ? '&per_page=' + perPage : '')
   const anchorRef = useRef(null)
   const previousPage = useRef(page)
 
@@ -132,16 +133,16 @@ export function ProjectCollection({ workspace = false, perPage, loadingFallback,
 
   return (
     <div ref={anchorRef} className="project-collection-anchor">
-      <StaffResource path={resourceKey} load={perPage ? load : undefined} loadingFallback={loadingFallback} anonymous={anonymous} describeError={projectProblem}>{result => {
-        if (page > result.last_page) return <Navigate replace to={'?page=' + Math.max(1, result.last_page)} />
+      <StaffResource path={resourceKey} load={perPage ? load : undefined} loadingFallback={loadingFallback} anonymous={anonymous} describeError={projectProblem}>{(result, refresh, setResult) => {
+        if (page > result.last_page) return <Navigate replace to={pageLink(Math.max(1, result.last_page))} />
         const current = result.current_page
         const last = result.last_page
         return <>
-          {children(result)}
+          {children(result, setResult)}
           {last > 1 && (
             <nav aria-label="Project pages" className="project-pagination">
               {current > 1 ? (
-                <Link to={'?page=' + (current - 1)} className="project-page-step">
+                <Link to={pageLink(current - 1)} className="project-page-step">
                   <Icon name="previous" className="size-4" /> Previous
                 </Link>
               ) : (
@@ -153,7 +154,7 @@ export function ProjectCollection({ workspace = false, perPage, loadingFallback,
                 {buildPageItems(current, last).map(item => typeof item === 'number' ? (
                   <Link
                     key={item}
-                    to={'?page=' + item}
+                    to={pageLink(item)}
                     aria-label={`Page ${item}`}
                     aria-current={item === current ? 'page' : undefined}
                     className={'project-page-number' + (item === current ? ' is-current' : '')}
@@ -165,7 +166,7 @@ export function ProjectCollection({ workspace = false, perPage, loadingFallback,
                 ))}
               </div>
               {current < last ? (
-                <Link to={'?page=' + (current + 1)} className="project-page-step">
+                <Link to={pageLink(current + 1)} className="project-page-step">
                   Next <Icon name="next" className="size-4" />
                 </Link>
               ) : (

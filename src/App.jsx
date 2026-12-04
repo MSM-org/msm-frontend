@@ -20,11 +20,21 @@ import TechnicalFinishingPage from './pages/public/services/TechnicalFinishingPa
 import StaffList, { DirectoryGate } from './pages/staff/staffList'
 import StaffProfile from './pages/staff/staffProfile'
 import StaffManagement from './pages/staff/staffMangement'
+import DailyReportAssignments from './pages/projects/DailyReportAssignments'
+import DailySiteReports, { SiteReportsGate } from './pages/reports/DailySiteReports'
+import SiteReportDetail from './pages/reports/SiteReportDetail'
 import ProjectsList from './pages/projects/projectsList'
 import WorkspaceProjectDetails from './pages/projects/projectsDetailes'
 import ProjectEditor from './pages/projects/createProject'
 import PublicProjects from './pages/public/projects/Projects'
 import PublicProjectDetails from './pages/public/projects/projectDetails'
+
+function siteReportRoutes() {
+  return <Route path="daily-site-reports" element={<SiteReportsGate />}>
+    <Route index element={<DailySiteReports />} />
+    <Route path=":reportId" element={<SiteReportDetail />} />
+  </Route>
+}
 
 function projectRoutes() {
   return <Route path="projects">
@@ -72,6 +82,8 @@ export default function App() {
         <Route element={<WorkspaceLayout panel="Admin" links={adminLinks} />}>
           <Route index element={<AdminHomePage />} />
           {projectRoutes()}
+          {siteReportRoutes()}
+          <Route path="daily-report-assignments" element={<DailyReportAssignments />} />
           <Route path="profile" element={<StaffProfile />} />
           {directoryRoutes('staff')}
           <Route path="*" element={<Navigate to="/admin" replace />} />
@@ -81,6 +93,8 @@ export default function App() {
         <Route element={<WorkspaceLayout panel="Staff" links={staffLinks} />}>
           <Route index element={<StaffProfile />} />
           {projectRoutes()}
+          {siteReportRoutes()}
+          <Route path="daily-report-assignments" element={<DailyReportAssignments />} />
           {directoryRoutes('directory')}
           <Route path="*" element={<Navigate to="/staff" replace />} />
         </Route>
