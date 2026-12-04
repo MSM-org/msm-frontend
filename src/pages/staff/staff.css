@@ -16,6 +16,10 @@
 .staff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
 .staff-field { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
 .staff-field label, .staff-grid dt { font: 600 .9rem/1.4 var(--font-heading); }
+.staff-field:has(input[type="checkbox"]) { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .75rem; }
+.staff-field:has(input[type="checkbox"]) label { grid-column: 2; grid-row: 1; }
+.staff-page .staff-field input[type="checkbox"] { grid-column: 1; grid-row: 1; width: 1.25rem; height: 1.25rem; min-height: 0; accent-color: #005cbc; }
+.staff-field:has(input[type="checkbox"]) .staff-field-error { grid-column: 2; }
 .staff-grid dd, .staff-page td { overflow-wrap: anywhere; }
 .staff-page input, .staff-page select { width: 100%; min-width: 0; min-height: 2.75rem; border: 1px solid #8c98a4; border-radius: .25rem; padding: .55rem .75rem; color: #1b1b1e; background: white; }
 .staff-page :is(input, select):focus-visible { outline: 2px solid #005cbc; outline-offset: 1px; }

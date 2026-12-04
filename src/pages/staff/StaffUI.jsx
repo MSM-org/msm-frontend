@@ -6,6 +6,10 @@ import './staff.css'
 
 const ValidationContext = createContext({})
 
+export function FieldErrors({ errors, children }) {
+  return <ValidationContext.Provider value={errors}>{children}</ValidationContext.Provider>
+}
+
 export function StaffField({ label, hint, name, children, multiline = false, ...props }) {
   const id = useId()
   const messages = useContext(ValidationContext)[name]
@@ -69,7 +73,7 @@ function Resource({ path, load, loadingFallback, refresh, describeError, anonymo
   return children(data, refresh, setData)
 }
 
-export function ActionForm({ label, onSave, onComplete, onCancel, children, destructive = false, describeError = staffProblem, showFieldSummary = false }) {
+export function ActionForm({ label, onSave, onComplete, onCancel, children, destructive = false, describeError = staffProblem, showFieldSummary = false, submitDisabled = false }) {
   const { finishLogout } = useSession()
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -111,7 +115,7 @@ export function ActionForm({ label, onSave, onComplete, onCancel, children, dest
             <li key={key}>{key} — {messages.join(' ')}</li>)}</ul>}
         </div>}
         <div className="staff-actions staff-form-actions">
-          <button type="submit" className={destructive ? 'staff-danger' : 'staff-primary'}>{busy ? 'Saving…' : label}</button>
+          <button type="submit" disabled={submitDisabled || busy} className={destructive ? 'staff-danger' : 'staff-primary'}>{busy ? 'Saving…' : label}</button>
           <button type="button" className="staff-secondary" onClick={onCancel}>Cancel</button>
         </div>
       </fieldset>

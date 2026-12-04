@@ -1,8 +1,13 @@
 export const workspaceProjects = '/operations/projects'
+export const assignmentStatusLabels = { open: 'Active', closed: 'Finished' }
 export const workStatusLabels = { ongoing: 'Ongoing', finished: 'Finished' }
 
 export function canManageProject(role) {
   return role === 'admin' || role === 'management'
+}
+
+export function canManageAssignments(role) {
+  return canManageProject(role) || role === 'supervisor'
 }
 
 export function canPublishProject(role) {

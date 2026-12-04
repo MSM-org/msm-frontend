@@ -68,6 +68,12 @@ function Profile({ person, own, refresh }) {
       <div className="staff-section-heading"><h2>{own ? person.name : 'Contact details'}</h2>
         {editable && <button type="button" onClick={() => setAction({ type: 'edit-person' })}>Edit staff member</button>}
       </div>
+      {person.role === 'technician' && <div className="mb-4">
+        <Link className="staff-secondary" to={own ? '/staff/daily-report-assignments' :
+          (user.role === 'admin' ? '/admin' : '/staff') + '/daily-report-assignments?user_id=' + person.id}>
+          {own ? 'My assignments' : 'View assignments'}
+        </Link>
+      </div>}
       <dl className="staff-grid">
         <div><dt>Username</dt><dd>{person.user_name}</dd></div>
         <div><dt>Role</dt><dd>{roleLabel(person.role)}</dd></div>

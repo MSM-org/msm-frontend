@@ -35,8 +35,8 @@ export default function WorkspaceSidebar({ panel, links, onLogout }) {
 
   return (
     <>
-      <aside className="hidden min-h-screen justify-between border-r border-[#193151] bg-[#0B2545] text-white lg:flex lg:w-64 lg:shrink-0 lg:flex-col">
-        <div className="flex h-20 items-center gap-3 border-b border-[#193151] px-6">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col self-start overflow-y-auto border-r border-[#193151] bg-[#0B2545] text-white lg:flex">
+        <div className="flex h-20 shrink-0 items-center gap-3 border-b border-[#193151] px-6">
           {logo}
           <div>
             <p className="font-heading text-sm font-semibold tracking-wide">MSM TECHNICAL</p>
