@@ -7,36 +7,35 @@ export const services = [
   {
     title: 'HVAC & Ventilation',
     description: 'Installation, maintenance, chilled-water systems, DX systems, ventilation, equipment installation, testing and commissioning.',
-    to: '/services#hvac',
+    to: '/services/hvac-ventilation',
     photo: ventilation,
+    width: 768,
+    height: 512,
   },
   {
     title: 'Plumbing & Sanitary',
     description: 'Professional plumbing and sanitary installation works for residential, commercial and industrial applications.',
-    to: '/services#plumbing',
+    to: '/services/plumbing-sanitary',
     photo: plumbing,
+    width: 768,
+    height: 512,
   },
   {
     title: 'Electrical Works',
     description: 'Electrical fitting and fixture repair, maintenance and related technical works.',
-    to: '/services#electrical',
+    to: '/services/electrical-works',
     photo: electrical,
+    width: 768,
+    height: 511,
   },
   {
     title: 'Technical & Finishing Works',
     description: 'False ceiling, light partitions, floor and wall tiling and associated technical services in accordance with project requirements.',
-    to: '/services#ceiling',
+    to: '/services/technical-finishing',
     photo: finishing,
+    width: 768,
+    height: 512,
   },
-]
-
-export const projects = [
-  { capacity: '600 TR', title: 'Residential Building - Al Barsha, Dubai', system: 'Air-cooled Carrier chiller system - 600 TR' },
-  { capacity: '585 TR', title: 'Residential Building - Al Quoz, Dubai', system: 'Air-cooled York chiller system - 585 TR' },
-  { capacity: '387 TR', title: 'G+9 Building - Al Qusais, Dubai', system: 'Mitsubishi DX system with ventilation - 387 TR' },
-  { capacity: '460 TR', title: 'Residential Building - Wadi Al Safa, Dubai', system: 'Carrier district-cooling system with ventilation - 460 TR' },
-  { capacity: '380 TR', title: 'G+4+R Residential Building - Dubai South', system: 'Carrier district-cooling system with ventilation - 380 TR' },
-  { capacity: '82 TR', title: 'G+1 Villa - Al Khawaneej, Dubai', system: 'Carrier DX system - 82 TR' },
 ]
 
 export const strengths = [

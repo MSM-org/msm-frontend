@@ -35,13 +35,13 @@ export default function Navbar() {
           <Brand size={36} truncate />
         </Link>
         <nav aria-label="Primary" className="hidden items-center justify-center gap-6 font-heading lg:flex">
-          {navigation.map(({ label, to }) => (
-            <NavLink key={to} to={to} end className={desktopLink}>{label}</NavLink>
+          {navigation.map(({ label, to, end = true }) => (
+            <NavLink key={to} to={to} end={end} className={desktopLink}>{label}</NavLink>
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-3 justify-self-end">
           <Link
-            to="/admin"
+            to="/staff"
             onClick={closeMenu}
             className="hidden items-center justify-center gap-2 rounded-md border border-[#D5E3FF] px-4 py-2 font-heading text-sm/5 font-semibold tracking-[0.25px] whitespace-nowrap text-white transition-colors hover:bg-[#193151] sm:inline-flex"
           >
@@ -77,8 +77,8 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div id="mobile-navigation" className="border-t border-[#193151] bg-[#0B2545] px-6 py-4 lg:hidden">
           <nav aria-label="Mobile primary" className="flex flex-col gap-3 font-heading">
-            {navigation.map(({ label, to }) => (
-              <NavLink key={to} to={to} end className={mobileLink} onClick={closeMenu}>{label}</NavLink>
+            {navigation.map(({ label, to, end = true }) => (
+              <NavLink key={to} to={to} end={end} className={mobileLink} onClick={closeMenu}>{label}</NavLink>
             ))}
             <div className="border-t border-[#193151] pt-3 sm:hidden">
               <Link
