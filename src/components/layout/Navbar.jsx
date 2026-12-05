@@ -3,7 +3,7 @@ import { Link, NavLink, useMatch } from 'react-router'
 import Brand from './Brand'
 import Icon from '../Icon'
 import MaterialSymbol from '../MaterialSymbol'
-import { email, navigation, phones } from './site'
+import { email, navigation, operationsPortalPath, phones } from './site'
 
 const desktopLink = ({ isActive }) =>
   `border-b-2 py-2 text-sm font-semibold tracking-[0.25px] transition-colors ${isActive
@@ -41,7 +41,7 @@ export default function Navbar() {
         </nav>
         <div className="flex shrink-0 items-center gap-3 justify-self-end">
           <Link
-            to="/staff"
+            to={operationsPortalPath}
             onClick={closeMenu}
             className="hidden items-center justify-center gap-2 rounded-md border border-[#D5E3FF] px-4 py-2 font-heading text-sm/5 font-semibold tracking-[0.25px] whitespace-nowrap text-white transition-colors hover:bg-[#193151] sm:inline-flex"
           >
@@ -82,7 +82,7 @@ export default function Navbar() {
             ))}
             <div className="border-t border-[#193151] pt-3 sm:hidden">
               <Link
-                to="/admin"
+                to={operationsPortalPath}
                 onClick={closeMenu}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[#D5E3FF] px-4 py-2.5 text-sm/5 font-semibold tracking-[0.25px] text-white transition-colors hover:bg-[#193151]"
               >
