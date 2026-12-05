@@ -1,3 +1,5 @@
+export const operationsPortalPath = '/staff'
+
 export const navigation = [
   { label: 'Home', to: '/' },
   { label: 'About', to: '/about' },

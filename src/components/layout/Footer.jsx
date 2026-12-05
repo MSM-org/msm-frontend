@@ -1,7 +1,7 @@
 import { Link, NavLink, useMatch } from 'react-router'
 import Brand from './Brand'
 import Icon from '../Icon'
-import { email, navigation, phones } from './site'
+import { email, navigation, operationsPortalPath, phones } from './site'
 
 const footerLink = ({ isActive }) =>
   `border-y-2 border-t-transparent py-1.5 text-sm/5 font-semibold tracking-[0.25px] transition-colors ${isActive
@@ -62,7 +62,7 @@ export default function Footer() {
               <NavLink key={to} to={to} end={end} className={footerLink}>{label}</NavLink>
             ))}
             <Link
-              to="/admin"
+              to={operationsPortalPath}
               className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-[#D5E3FF] px-4 text-sm/5 font-semibold tracking-[0.25px] whitespace-nowrap text-white transition-colors hover:bg-[#193151]"
             >
               <Icon name="login" className="size-4 shrink-0" />
